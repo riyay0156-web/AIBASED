@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Travel Time Predictor</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+
+      background: linear-gradient(
+          rgba(0, 0, 0, 0.6),
+          rgba(0, 0, 0, 0.6)
+        ),
+        url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1350&q=80");
+
+      background-size: cover;
+      background-position: center;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #1e88e5;
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1565c0;
+    }
+
+    #result {
+      margin-top: 15px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>AI Travel Time Predictor</h1>
+
+    <form id="timeForm">
+      <input type="text" name="city" placeholder="City" required>
+      <input type="number" name="distance" placeholder="Distance (km)" required>
+      <input type="text" name="traffic" placeholder="Traffic Level" required>
+      <input type="text" name="timeOfDay" placeholder="Time of Day" required>
+      <input type="text" name="dayType" placeholder="Day Type" required>
+      <input type="text" name="weather" placeholder="Weather" required>
+      <button type="submit">Predict</button>
+    </form>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("timeForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const payload = {
+        City: form.city.value,
+        "Distance (km)": Number(form.distance.value),
+        "Traffic Level": form.traffic.value,
+        "Time of Day": form.timeOfDay.value,
+        "Day Type": form.dayType.value,
+        Weather: form.weather.value
+      };
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          result.textContent = "Server error: " + response.status;
+          return;
+        }
+
+        const data = await response.json();
+        result.textContent =
+          "Predicted time: " + Number(data.predicted_time).toFixed(2) + " minutes";
+      } catch (error) {
+        result.textContent = "Error connecting to server";
+      }
+    });
+  </script>
+</body>
+</html>
